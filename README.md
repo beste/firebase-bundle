@@ -20,7 +20,7 @@ A Symfony Bundle for the [Firebase PHP SDK](https://github.com/beste/firebase-ph
 
 - [Overview](#overview)
 - [Installation](#installation)
-- [Supported Versions](#supported-versions)
+- [Configuration](#configuration)
 - [Documentation](#documentation)
 - [License](#license)
 
@@ -39,15 +39,7 @@ composer require kreait/firebase-bundle
 ```
 
 ```php
-// Symfony without Flex
-// in %kernel.root_dir%/AppKernel.php
-$bundles = array(
-    // ...
-    new Kreait\Firebase\Symfony\Bundle\FirebaseBundle(),
-);
-
-// Symfony with Flex
-// in config/bundles.php
+// config/bundles.php
 return [
     // ...
     Kreait\Firebase\Symfony\Bundle\FirebaseBundle::class => ['all' => true],
@@ -59,8 +51,7 @@ return [
 ### Minimal
 
 ```yaml
-# app/config/config.yml (Symfony without Flex)
-# config/packages/firebase.yaml (Symfony with Flex)
+# config/packages/firebase.yaml
 kreait_firebase:
     projects:
         my_project:
@@ -103,8 +94,7 @@ To make it easier to use classes via dependency injection in the constructor of 
 ### Full
 
 ```yaml
-# app/config/config.yml (Symfony without Flex)
-# config/packages/firebase.yaml (Symfony with Flex)
+# config/packages/firebase.yaml
 kreait_firebase:
     projects:
         my_project:
@@ -115,11 +105,11 @@ kreait_firebase:
             # Optional: Override the project being used
             # If omitted, the project is automatically derived, e.g. from credentials
             project_id: 'project-b'
-            # Optional: If set to true, this project will be used when 
-            # type hinting the component classes of the Firebase SDK,
-            # e.g. Kreait\Firebase\Auth, Kreait\Firebase\Database,
-            # Kreait\Firebase\Messaging, etc.
-            default: false 
+            # Optional: If set to true, this project will be used when
+            # type hinting the component contracts of the Firebase SDK,
+            # e.g. Kreait\Firebase\Contract\Auth, Kreait\Firebase\Contract\Database,
+            # Kreait\Firebase\Contract\Messaging, etc.
+            default: false
             # Optional: If set to false, the service and its alias can only be
             # used via dependency injection, and not be retrieved from the
             # container directly.
