@@ -1,6 +1,6 @@
-# Firebase SDK Bundle
+# Firebase SDK bundle
 
-A Symfony Bundle for the [Firebase PHP SDK](https://github.com/beste/firebase-php).
+A Symfony bundle for the [Firebase Admin PHP SDK](https://github.com/beste/firebase-php).
 
 [![Current version](https://img.shields.io/packagist/v/kreait/firebase-bundle.svg?logo=composer)](https://packagist.org/packages/kreait/firebase-bundle)
 [![Monthly Downloads](https://img.shields.io/packagist/dm/kreait/firebase-bundle.svg)](https://packagist.org/packages/kreait/firebase-bundle/stats)
@@ -9,34 +9,34 @@ A Symfony Bundle for the [Firebase PHP SDK](https://github.com/beste/firebase-ph
 [![Sponsor](https://img.shields.io/static/v1?logo=GitHub&label=Sponsor&message=%E2%9D%A4&color=ff69b4)](https://github.com/sponsors/jeromegamez)
 
 > [!IMPORTANT]
-> **Support the project:** The [Firebase PHP SDK](https://github.com/beste/firebase-php) is downloaded 3M+ times monthly and powers thousands of applications.
-> If it saves you or your team time, please consider
-> [sponsoring its development](https://github.com/sponsors/jeromegamez).
+> **Support the project.** The [Firebase Admin PHP SDK](https://github.com/beste/firebase-php) is downloaded 3M+ times a month and powers thousands of applications.
+> If it saves you or your team time, consider [sponsoring its development](https://github.com/sponsors/jeromegamez).
 
 > [!NOTE]
-> The project moved from the `kreait` to the `beste` GitHub Organization in January 2026.
+> The project moved from the `kreait` to the `beste` GitHub organization in January 2026.
 > The namespace remains `Kreait\Firebase\Symfony\Bundle` and the package name remains `kreait/firebase-bundle`.
-> Please update your remote URL if you have forked or cloned the repository.
+> Update your remote URL if you forked or cloned the repository.
 
 - [Overview](#overview)
 - [Installation](#installation)
 - [Configuration](#configuration)
+- [Events](#events)
 - [Documentation](#documentation)
 - [License](#license)
 
 ## Overview
 
-[Firebase](https://firebase.google.com/) provides the tools and infrastructure you need to develop your app, grow your user base, and earn money. The Firebase Admin PHP SDK enables access to Firebase services from privileged environments (such as servers or cloud) in PHP.
-
-For more information, visit the [Firebase Admin PHP SDK documentation](https://firebase-php.readthedocs.io/).
+This bundle integrates the [Firebase Admin PHP SDK](https://github.com/beste/firebase-php) into Symfony. It registers Firebase services in the container so server-side PHP applications can access [Firebase](https://firebase.google.com/) through dependency injection.
 
 ## Installation
 
-Add the bundle using [Composer](https://getcomposer.org)
+Install the bundle with [Composer](https://getcomposer.org):
 
 ```bash
 composer require kreait/firebase-bundle
 ```
+
+Register the bundle in `config/bundles.php` if Symfony Flex does not add it:
 
 ```php
 // config/bundles.php
@@ -60,7 +60,7 @@ kreait_firebase:
             credentials: '%kernel.project_dir%/config/other_project_credentials.json'
 ```
 
-The following services will be available for your project:
+The bundle registers these services for each project:
 
 * `kreait_firebase.my_project.app_check`
 * `kreait_firebase.my_project.auth`
@@ -71,7 +71,7 @@ The following services will be available for your project:
 * `kreait_firebase.my_project.storage`
 * `kreait_firebase.other_project.*`
 
-The following classes will be available for dependency injection if you have configured only one project:
+When you configure one project, you can inject its contracts by interface:
 
 * `Kreait\Firebase\Contract\AppCheck`
 * `Kreait\Firebase\Contract\Auth`
@@ -81,7 +81,7 @@ The following classes will be available for dependency injection if you have con
 * `Kreait\Firebase\Contract\RemoteConfig`
 * `Kreait\Firebase\Contract\Storage`
 
-To make it easier to use classes via dependency injection in the constructor of a class when multiple projects exist, you can do this in the constructor:
+When you configure multiple projects, use named constructor arguments to inject a specific project's contract:
 
 * `Kreait\Firebase\Contract\AppCheck $myProjectAppCheck`
 * `Kreait\Firebase\Contract\Auth $myProjectAuth`
@@ -98,44 +98,71 @@ To make it easier to use classes via dependency injection in the constructor of 
 kreait_firebase:
     projects:
         my_project:
-            # Optional: Path to the project's Service Account credentials file
-            # If omitted, the credentials will be auto-discovered as described
-            # in https://firebase-php.readthedocs.io/en/stable/setup.html
+            # Optional. Path to the project's service account credentials file.
+            # When omitted, the SDK uses its default credential discovery:
+            # https://firebase-php.readthedocs.io/en/stable/setup.html
             credentials: '%kernel.project_dir%/config/my_project_credentials.json'
-            # Optional: Override the project being used
-            # If omitted, the project is automatically derived, e.g. from credentials
+            # Optional. Override the Firebase project ID.
+            # When omitted, the SDK derives it from the credentials.
             project_id: 'project-b'
-            # Optional: If set to true, this project will be used when
-            # type hinting the component contracts of the Firebase SDK,
-            # e.g. Kreait\Firebase\Contract\Auth, Kreait\Firebase\Contract\Database,
-            # Kreait\Firebase\Contract\Messaging, etc.
+            # Optional. Use this project when type-hinting SDK contracts such as
+            # Kreait\Firebase\Contract\Auth or Kreait\Firebase\Contract\Messaging.
             default: false
-            # Optional: If set to false, the service and its alias can only be
-            # used via dependency injection, and not be retrieved from the
-            # container directly.
+            # Optional. When false, the service and its aliases are private and
+            # only available through dependency injection.
             public: true
-            # Optional: Should only be used if the URL of your Realtime
-            # Database can not be generated with the project id of the 
-            # given Service Account
+            # Optional. Set this only when the SDK cannot build the Realtime
+            # Database URL from the service account project ID.
             database_uri: 'https://my_project.firebaseio.com'
-            # Optional: Make the client tenant aware
+            # Optional. Scope the Authentication client to a Firebase tenant.
             tenant_id: 'tenant-id'
-            # Optional: Used to cache Google's public keys for ID Token verification.
+            # Optional. Service ID of a cache for Google's public ID token keys.
             verifier_cache: null # Example: cache.app
-            # Optional: Used to cache the authentication tokens for connecting to the Firebase servers.
+            # Optional. Service ID of a cache for Firebase authentication tokens.
             auth_token_cache: null # Example: cache.app
-            # Optional: Used to cache Google's public keys for AppCheck token verification.
+            # Optional. Service ID of a cache for Google's public AppCheck keys.
             key_set_cache: null # Example: cache.app
-            # Optional: Service id of Kreait\Firebase\Http\HttpClientOptions
-            # used to configure the SDK's HTTP client.
+            # Optional. Service ID of a Kreait\Firebase\Http\HttpClientOptions service.
             http_client_options: null # Example: app.firebase.http_client_options
-            # Optional: Service id of a PSR-14 event dispatcher used by the SDK.
+            # Optional. Service ID of a PSR-14 event dispatcher.
             event_dispatcher: null # Example: event_dispatcher
+```
+
+## Events
+
+To receive SDK events through Symfony's event dispatcher, set `event_dispatcher` on a project:
+
+```yaml
+# config/packages/firebase.yaml
+kreait_firebase:
+    projects:
+        my_project:
+            event_dispatcher: 'event_dispatcher'
+```
+
+Register a listener for any of the [SDK's published events](https://firebase-php.readthedocs.io/en/stable/events.html):
+
+```php
+<?php
+
+namespace App\EventListener;
+
+use Kreait\Firebase\Messaging\Event\MessagesSent;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+
+#[AsEventListener]
+final readonly class FirebaseMessagesSentListener
+{
+    public function __invoke(MessagesSent $event): void
+    {
+        // $event->report, $event->validateOnly
+    }
+}
 ```
 
 ## Documentation
 
-For documentation of the underlying SDK, visit the [Firebase Admin PHP SDK documentation](https://firebase-php.readthedocs.io/).
+Read the [Firebase Admin PHP SDK documentation](https://firebase-php.readthedocs.io/) for usage details on the SDK.
 
 ## License
 
